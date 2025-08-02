@@ -1,0 +1,108 @@
+<---table---->
+
+CREATE TABLE emp(
+    emp_id NUMBER PRIMARY KEY,
+    emp_name VARCHAR2(50),
+    salary NUMBER,
+    hire_date DATE
+);
+
+<---view--->
+CREATE VIEW high_salary_emps AS
+SELECT emp_id, emp_name, salary
+FROM emp
+WHERE salary > 50000;
+
+<----SEQUENCE---->
+CREATE SEQUENCE emp_seq
+START WITH 1
+INCREMENT BY 1;
+
+INSERT INTO emp (emp_id, emp_name, salary, hire_date)
+VALUES (emp_seq.NEXTVAL, 'John Doe', 60000, SYSDATE);
+
+<----INDEX---->
+
+CREATE INDEX idx_emp_name
+ON emp(emp_name);
+
+<----SYNONYM---->
+
+CREATE SYNONYM emp FOR hr.emp;
+-- Now you can use:
+SELECT * FROM emp;
+
+<---CLUSTER--->
+
+CREATE CLUSTER emp_dept_cluster (dept_id NUMBER);
+
+CREATE TABLE emp (
+    emp_id NUMBER,
+    emp_name VARCHAR2(50),
+    dept_id NUMBER
+) CLUSTER emp_dept_cluster (dept_id);
+
+CREATE TABLE departments (
+    dept_id NUMBER,
+    dept_name VARCHAR2(50)
+) CLUSTER emp_dept_cluster (dept_id);
+
+
+<---TRIGGER---->
+CREATE TRIGGER emp_audit_trigger
+BEFORE INSERT ON emp
+FOR EACH ROW
+BEGIN
+    :NEW.hire_date := SYSDATE;
+END;
+
+<---PROCEDURE----->
+
+CREATE PROCEDURE give_bonus (p_emp_id NUMBER, p_bonus NUMBER) AS
+BEGIN
+    UPDATE emp
+    SET salary = salary + p_bonus
+    WHERE emp_id = p_emp_id;
+END;
+<----FUNCTION---->
+CREATE FUNCTION get_annual_salary (p_emp_id NUMBER) RETURN NUMBER AS
+    v_salary NUMBER;
+BEGIN
+    SELECT salary * 12 INTO v_salary
+    FROM emp
+    WHERE emp_id = p_emp_id;
+    RETURN v_salary;
+END;
+
+<----PACKAGE--->
+CREATE PACKAGE emp_pkg AS
+    PROCEDURE give_bonus(p_emp_id NUMBER, p_bonus NUMBER);
+    FUNCTION get_annual_salary(p_emp_id NUMBER) RETURN NUMBER;
+END emp_pkg;
+
+<----PACKAGE BODY--->
+
+CREATE PACKAGE BODY emp_pkg AS
+    PROCEDURE give_bonus(p_emp_id NUMBER, p_bonus NUMBER) AS
+    BEGIN
+        UPDATE emp
+        SET salary = salary + p_bonus
+        WHERE emp_id = p_emp_id;
+    END;
+
+    FUNCTION get_annual_salary(p_emp_id NUMBER) RETURN NUMBER AS
+        v_salary NUMBER;
+    BEGIN
+        SELECT salary * 12 INTO v_salary
+        FROM emp
+        WHERE emp_id = p_emp_id;
+        RETURN v_salary;
+    END;
+END emp_pkg;
+
+
+
+
+
+
+
